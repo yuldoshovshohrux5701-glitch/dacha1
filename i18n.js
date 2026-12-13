@@ -266,7 +266,7 @@ Kafolatga kiradi|Входит в гарантию|Covered by the guarantee
 Narx {0} dan oshmaydi|Цена не выше {0}|Price will not exceed {0}
 Oldindan biling|Знайте заранее|Know before you go
 {0} ta isbot eskirgan. Bron qilishdan oldin hozirgi suratni so‘rang.|Устаревших доказательств: {0}. До брони попросите свежее фото.|Outdated evidence: {0}. Ask for a current photo before booking.
-Kafolatdagi 2 ta va’da bajarilmasa, Aslida ishni ko‘rib chiqadi va boshqa joy yoki zakladning yarmini taklif qiladi. 3 tadan boshlab zaklad to‘liq taklif qilinadi.|Если нарушены 2 обещания из гарантии, Aslida разберёт случай и предложит другое место или половину задатка. От 3 нарушений предлагается весь задаток.|If 2 guaranteed promises are broken, Aslida reviews the case and offers another venue or half the deposit. From 3, the full deposit is offered.
+Kafolatdagi 2 ta va’da bajarilmasa, Safn ishni ko‘rib chiqadi va boshqa joy yoki zakladning yarmini taklif qiladi. 3 tadan boshlab zaklad to‘liq taklif qilinadi.|Если нарушены 2 обещания из гарантии, Safn разберёт случай и предложит другое место или половину задатка. От 3 нарушений предлагается весь задаток.|If 2 guaranteed promises are broken, Safn reviews the case and offers another venue or half the deposit. From 3, the full deposit is offered.
 5% chegirma qo‘llandi|Скидка 5% применена|5% discount applied
 Joyida to‘laysiz|Оплата на месте|Pay on site
 Hozir zaklad|Задаток сейчас|Deposit now
@@ -286,7 +286,7 @@ Chegirma tayyor, keyingi bronda ishlaydi.|Скидка готова и сраб�
 Sana|Даты|Dates
 Zaklad|Задаток|Deposit
 Bron raqami|Номер брони|Booking number
-Aslida taklifi|Предложение Aslida|Aslida’s offer
+Safn taklifi|Предложение Safn|Safn’s offer
 {0}ga shu narxda o‘tish. Zakladingiz o‘sha bronga o‘tadi.|Переезд в {0} по той же цене. Задаток перейдёт в новую бронь.|Move to {0} at the same price. Your deposit moves with you.
 {0} zakladni qaytarish.|Возврат задатка: {0}.|Refund {0} of the deposit.
 Taklifni qabul qilish|Принять предложение|Accept the offer

@@ -1,4 +1,4 @@
-# Aslida
+# Safn
 
 Dam olish joyi bugun aslida qanday ekanini ko'rsatadigan platforma prototipi (Lumora IT Case, Case C).
 

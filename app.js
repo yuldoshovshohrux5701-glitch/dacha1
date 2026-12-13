@@ -9,9 +9,9 @@ const PANEL = { guest: ['trips', 'Bronlarim'], owner: ['owner', 'Maskan paneli']
 function header() {
   const n = myNotes().filter(x => !x.read).length, at = route()[0], cur = k => k === at ? 'aria-current="page"' : '';
   document.documentElement.lang = S.lang;
-  document.getElementById('head').innerHTML = `<button class="brand" data-go="home">Aslida</button><nav aria-label="${t('Asosiy')}"><button data-go="list" ${cur('list')}>${t('Joylar')}</button><button data-go="${PANEL[role][0]}" ${cur(PANEL[role][0])}>${t(PANEL[role][1])}</button></nav>
+  document.getElementById('head').innerHTML = `<button class="brand" data-go="home">Safn</button><nav aria-label="${t('Asosiy')}"><button data-go="list" ${cur('list')}>${t('Joylar')}</button><button data-go="${PANEL[role][0]}" ${cur(PANEL[role][0])}>${t(PANEL[role][1])}</button></nav>
     <div class="tools"><button class="icon-btn" data-go="notes" aria-label="${t('Bildirishnomalar')}${n ? ': ' + n : ''}">${icon('bell')}${n ? `<b class="badge">${n}</b>` : ''}</button><select id="lang" aria-label="${t('Til')}">${[['uz', 'O‘z'], ['ru', 'Рус'], ['en', 'Eng']].map(l => `<option value="${l[0]}" ${l[0] === S.lang ? 'selected' : ''}>${l[1]}</option>`).join('')}</select><button class="role-btn" data-go="login">${icon('user')}<span>${t(ROLE[role])}</span></button></div>`;
-  document.getElementById('foot').innerHTML = `<p><b>Aslida</b><br>${t('Demo: joylar, narxlar va raqamlar o‘ylab topilgan. Suratlar namuna, manba: Unsplash. Ma’lumot faqat shu brauzerda saqlanadi.')}</p><button class="link" data-do="reset">${t('Demoni boshidan boshlash')}</button>`;
+  document.getElementById('foot').innerHTML = `<p><b>Safn</b><br>${t('Demo: joylar, narxlar va raqamlar o‘ylab topilgan. Suratlar namuna, manba: Unsplash. Ma’lumot faqat shu brauzerda saqlanadi.')}</p><button class="link" data-do="reset">${t('Demoni boshidan boshlash')}</button>`;
 }
 function render(keep) {
   const y = keep ? scrollY : 0, [name, ...args] = route(), key = location.hash;
@@ -24,7 +24,7 @@ function render(keep) {
   if (name === 'qr') return openQr(...args);
   if (known && ACCESS[name] && ACCESS[name] !== role) app.innerHTML = page(`<h1>${t('Bu bo‘lim boshqa rol uchun')}</h1><p class="soft lead">${t('Kerakli rol: {0}.', t(ROLE[ACCESS[name]]))}</p><div class="actions"><button class="btn" data-do="role" data-role="${ACCESS[name]}" data-stay="1">${t('Shu rolda davom etish')}</button></div>${note('Demo: parolsiz kirish. Haqiqiy tizimda har bir rol serverda alohida himoyalanadi.')}`, 'narrow');
   else app.innerHTML = known ? views[name](...args) : lost();
-  document.title = (app.querySelector('h1') ? app.querySelector('h1').textContent + ' | ' : '') + 'Aslida';
+  document.title = (app.querySelector('h1') ? app.querySelector('h1').textContent + ' | ' : '') + 'Safn';
   scrollTo({ top: y, behavior: 'instant' });
   if (name === 'notes' && myNotes().some(n => !n.read)) { myNotes().forEach(n => { n.read = true; }); save(); }
   const tab = app.querySelector('.tabs [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 40;
