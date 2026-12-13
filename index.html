@@ -3,24 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a5a60">
-<meta name="description" content="Dam olish joyi aslida qanday: bugungi rasm, bugungi holat va faqat borganlarning sharhi.">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Dam olish joyi aslida qanday: bugungi surat, bugungi holat va faqat borganlarning sharhi.">
 <title>Aslida: dam olish joyi bugun qanday</title>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
-<aside class="guide" aria-label="Nodiraning yo‘li">
-  <p class="guide-name">Aslida</p>
-  <p class="guide-lead">Nodira oilasi bilan dam olishga joy tanlayapti.</p>
-  <ol id="steps"></ol>
-  <button class="link" id="reset" type="button">Demoni boshidan boshlash</button>
-</aside>
+<header class="site"><div class="wrap">
+  <button class="brand" data-go="home">Aslida</button>
+  <nav aria-label="Asosiy">
+    <button data-go="list">Joylar</button>
+    <button id="trip" data-go="ticket" hidden>Bronim</button>
+    <button data-go="venue">Maskan egalariga</button>
+  </nav>
+</div></header>
 <main id="app" tabindex="-1"></main>
+<footer class="site-foot"><div class="wrap">
+  <p><b>Aslida</b><br>Demo: joylar, narxlar va raqamlar o‘ylab topilgan. Suratlar namuna, manba: Unsplash.</p>
+  <button class="link" id="reset" type="button">Demoni boshidan boshlash</button>
+</div></footer>
 <p id="toast" role="status"></p>
-<script src="scene.js"></script>
-<script src="app.js"></script>
+<script src="photos.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

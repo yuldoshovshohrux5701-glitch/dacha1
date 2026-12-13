@@ -17,4 +17,4 @@ Dam olish joyi bugun aslida qanday ekanini ko'rsatadigan prototip (Lumora IT Cas
 
 ## Demoda taqlid qilingan
 
-Joylar, raqamlar va rasmlar, jonli javoblar, maskan kamerasi, odam soni, to'lov, QR, joylashuv va AI ("haqiqat farqi"). Ilova kamerasi va ball hisobi haqiqatan ishlaydi.
+Joylar va raqamlar (suratlar namuna, Unsplash), jonli javoblar, maskan kamerasi, odam soni, to'lov, QR, joylashuv va AI ("haqiqat farqi"). Ilova kamerasi va ball hisobi haqiqatan ishlaydi.
