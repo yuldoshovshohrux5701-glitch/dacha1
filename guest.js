@@ -36,6 +36,11 @@ const cmpLabel = () => S.cmp.length > 1 ? t('{0} ta joyni solishtirish', S.cmp.l
 const evidence = (p, e) => `<article class="ev ${freshness(e.at)}"><div class="ev-pic">${pic(e.img, t(KIND[e.kind]) + ': ' + tv(e.now), 480)}${e.demo ? demoTag() : ''}</div><h3>${t(KIND[e.kind])}</h3><p class="${e.ok && !e.disputed ? "fw" : "bad"}">${esc(evText(e))}</p>${freshTag(e.at)}<p class="small soft">${t(SOURCE[e.by])}. ${e.status === 'verified' ? t('Tasdiqlangan') : t('Maskan o‘zi qo‘ygan')}. ${e.geo ? t('Joylashuv mos') : t('Joylashuv tekshirilmagan')}.</p></article>`;
 const vowRow = v => v.na ? `<li class="na"><div><h3>${t(VOW[v.k])}</h3><p class="soft">${t('Bu maskan bunday va’da bermaydi')}</p></div></li>`
   : `<li class="${v.ok ? 'yes' : 'no'}"><div><h3>${t(VOW[v.k])}</h3><p><span class="hp">${t('Reklamada')}:</span> ${esc(tv(v.said))}</p><p><span class="hr">${freshness(v.at) === 'old' ? t('Oxirgi ma’lumot') : t('Hozir')}:</span> <span class="${v.ok ? 'fw' : 'bad'}">${esc(tv(v.now))}</span></p></div>${freshTag(v.at)}</li>`;
+// Joy sahifasidagi ball qatori: hozirgi pog'ona va keyingisigacha qolgani
+function tierLine(p) {
+  const n = visits(p) + 1, i = tierOf(n), next = TIERS[i][0], cur = pts(p, PHOTO_BASE);
+  return t('Joyida turgan har kim GPS bilan surat qo‘shadi.') + ' <b>' + t('Hozir surat uchun {0} ball', cur) + '</b>, ' + t('bu joyga {0} kishi borgan.', visits(p)) + (next !== Infinity ? ' ' + t('{0} kishidan keyin {1} ball bo‘ladi.', next - n + 1, Math.max(1, Math.round(PHOTO_BASE * TIERS[i + 1][1]))) : '');
+}
 const myTrips = () => S.bookings.slice().reverse();
 const CSTATE = { review: 'Ko‘rib chiqilmoqda', offered: 'Taklif yuborildi', accepted: 'Hal qilindi', upheld: 'Asosli deb topildi', rejected: 'Rad etildi' };
 
@@ -49,7 +54,7 @@ const views = {
 
   list: () => {
     const r = results();
-    return page(`<h1>${r.length ? t('{0} ta joy topildi', r.length) : t('Mos joy topilmadi')}</h1><p class="soft lead">${r.length ? stay(S.q) : t('Byudjetni oshiring, qulayliklarni kamaytiring yoki boshqa sanani tanlang.')}</p>
+    return page(`<h1>${r.length ? t('{0} ta joy topildi', r.length) : t('Mos joy topilmadi')}</h1><p class="soft lead">${r.length ? stay(S.q) : t('Byudjetni oshiring, qulayliklarni kamaytiring yoki boshqa sanani tanlang.')}</p>${r.length ? `<div id="map" class="map" role="region" aria-label="${t('Topilgan joylar xaritasi')}"></div><p class="soft small map-hint">${t('Raqam: ishonch balli. Nuqtani bosing.')}</p>` : ''}
       <div class="filters"><div class="choices" role="group" aria-label="${t('Qulayliklar')}">${Object.keys(FACILITY).map(f => `<label><input type="checkbox" data-need="${f}" ${S.q.need.includes(f) ? 'checked' : ''}><span>${t(FACILITY[f])}</span></label>`).join('')}</div>${select('sort', 'Tartib', Object.keys(SORT), sortBy, k => t(SORT[k]), 'data-sort')}</div>
       <div class="cards two">${r.map(p => card(p) + `<label class="pick"><input type="checkbox" data-cmp="${p.id}" ${S.cmp.includes(p.id) ? 'checked' : ''}> ${t('Solishtirishga qo‘shish')}</label></article>`).join('')}</div>
       <div class="row-actions">${r.length > 1 ? `<button class="btn plain" id="cmp" data-go="compare">${cmpLabel()}</button>` : ''}<button class="${r.length ? 'link' : 'btn'}" data-go="home">${t('Qidiruvni o‘zgartirish')}</button></div>`);
@@ -72,7 +77,7 @@ const views = {
       ${lens(p)}
       <div class="cols"><div class="main-col">
         <section class="first"><h2>${t('5 ta va’da')}</h2><p class="soft">${t('Maskan e’lon qilgan, joyda tekshirilgan.')}</p><ul class="vow-list">${p.vows.map(vowRow).join('')}</ul></section>
-        <section><h2>${t('Isbotlar devori')}</h2><p class="soft">${t('Yangi: {0} soatgacha. Eskirgan: {1} soatdan keyin.', S.settings.fresh, S.settings.old)}</p><div class="wall">${latestAll(p).map(e => evidence(p, e)).join('')}</div>
+        <section id="wall"><div class="block-head"><h2>${t('Isbotlar devori')}</h2><button class="btn plain add-photo" data-do="wallgps" data-id="${p.id}">+ ${t('Surat qo‘shish')}</button></div><p class="soft">${t('Yangi: {0} soatgacha. Eskirgan: {1} soatdan keyin.', S.settings.fresh, S.settings.old)} ${tierLine(p)}</p><div id="wallsnap" aria-live="polite"></div><div class="wall">${latestAll(p).map(e => evidence(p, e)).join('')}</div>
           <details class="plain-details"><summary>${t('Vaqt bo‘yicha o‘zgarishlar')}</summary><ol class="timeline">${old.map(e => `<li class="${e.ok ? '' : 'no'}"><b>${t(KIND[e.kind])}: ${esc(tv(e.now))}</b><span class="small soft">${fmtTime(e.at)}. ${t(SOURCE[e.by])}</span></li>`).join('')}</ol></details></section>
         <section><h2>${t('Haqiqat farqi')}</h2><div class="gap-grid"><div class="gap-num ${gap > 30 ? 'low' : ''}">${gap}<small>/ 100</small></div><div><p><b>${t('O‘xshashlik {0}%', p.gap.sim)}</b>, ${t('ishonch darajasi {0}%', p.gap.conf)}. ${t('Katta farq: {0}, kichik farq: {1}.', p.gap.major, p.gap.minor)}</p><ul class="dash">${p.gap.notes.map(n => `<li>${t(n)}</li>`).join('')}</ul></div></div>
           <p class="note">${demoTag()} ${t('Bu AI taxmini, sifat isboti emas. Izohlar demo uchun oldindan yozilgan.')}</p><button class="link" data-do="ai" data-id="${p.id}">${t('Ikki suratni shu yerda solishtirish')}</button><div id="ai" aria-live="polite"></div></section>
@@ -84,7 +89,7 @@ const views = {
       </div>
       <aside class="side"><p class="side-price">${som(p.price)} <span class="soft">/ ${t('kecha')}</span></p><div>${crowdBar(p)}</div>
         <button class="btn" data-go="book/${p.id}">${t('Kafolat bilan bron qilish')}</button><button class="btn plain" data-go="ask/${p.id}">${t('Hozir ko‘rsat')}</button><button class="btn plain" data-go="cam/${p.id}">${t('Kameradan qarash')}</button>
-        <p class="soft small">${p.facilities.map(x => t(FACILITY[x])).join(', ')}.</p></aside></div>`);
+        <p class="soft small">${p.facilities.map(x => t(FACILITY[x])).join(', ')}.</p><div id="map" class="map small-map" role="region" aria-label="${esc(p.name)}"></div></aside></div>`);
   },
 
   ask: id => {
@@ -122,7 +127,7 @@ const views = {
       <section><h2>${t('Kafolatga kiradi')}</h2><ul class="promise-list"><li>${t('Narx {0} dan oshmaydi', som(p.price))}</li>${activeVows(p).filter(v => v.ok && v.k !== 'price').map(v => `<li>${t(VOW[v.k])}</li>`).join('')}</ul>
       ${no.length || stale ? `<h2 class="gap">${t('Oldindan biling')}</h2><ul class="promise-list">${no.map(v => `<li class="no">${t(VOW[v.k])}: ${esc(tv(v.now))}</li>`).join('')}${stale ? `<li class="no">${t('{0} ta isbot eskirgan. Bron qilishdan oldin hozirgi suratni so‘rang.', stale)}</li>` : ''}</ul>` : ''}
       <p class="rule">${t('Kafolatdagi 2 ta va’da bajarilmasa, Aslida ishni ko‘rib chiqadi va boshqa joy yoki zakladning yarmini taklif qiladi. 3 tadan boshlab zaklad to‘liq taklif qilinadi.')}</p></section>
-      <section><div class="sum"><span>${stay(q)}</span><span>${som(total(b))}</span></div>${S.coupon ? `<p class="small hr">${t('5% chegirma qo‘llandi')}</p>` : ''}<div class="sum"><span>${t('Joyida to‘laysiz')}</span><span>${som(total(b) - deposit(b))}</span></div><div class="sum total"><span>${t('Hozir zaklad')}</span><span>${som(deposit(b))}</span></div>
+      <section><div class="sum"><span>${stay(q)}</span><span>${som(total(b))}</span></div>${off(b) ? `<p class="small hr">${t('{0}% chegirma qo‘llandi', off(b))}</p>` : ''}<div class="sum"><span>${t('Joyida to‘laysiz')}</span><span>${som(total(b) - deposit(b))}</span></div><div class="sum total"><span>${t('Hozir zaklad')}</span><span>${som(deposit(b))}</span></div>
       <fieldset class="field"><legend>${t('To‘lov usuli')}</legend><div class="choices">${Pay.providers.map((x, i) => `<label><input type="radio" name="pay" value="${x}" ${i ? '' : 'checked'}><span>${x}</span></label>`).join('')}</div></fieldset></section>
       <div class="actions"><button class="btn" ${can ? '' : 'disabled'}>${t('Demo to‘lov bilan bron qilish')}</button></div></form>${note('Demo: pul olinmaydi va hech qayerda saqlanmaydi. Payme va Click hali ulanmagan.')}`, 'narrow');
   },
@@ -131,7 +136,8 @@ const views = {
     const list = myTrips(), cs = S.complaints.filter(c => c.who === ME), w = S.wallet.guest;
     return page(`<h1>${t('Bronlarim')}</h1>${list.length ? `<ul class="rows big">${list.map(b => `<li><span><b>${esc(place(b.place).name)}</b><br><span class="soft">${stay(b)}</span></span><span class="row-end"><span class="state ${b.state === 'review' ? 'aging' : 'fresh'}">${t(BOOK[b.state])}</span><button class="link" data-go="trip/${b.id}">${t('Ochish')}</button></span></li>`).join('')}</ul>` : `<p class="soft lead">${t('Hali bron yo‘q. Joy tanlang, bron shu yerda chiqadi.')}</p><div class="actions"><button class="btn" data-go="list">${t('Joylarni ko‘rish')}</button></div>`}
       ${cs.length ? `<section><h2>${t('Shikoyatlarim')}</h2><ul class="rows">${cs.map(c => `<li><span><b>${esc(place(c.place).name)}</b><br>${esc(c.text ? c.text : t('Bajarilmagan va’dalar: {0}', c.vows.map(k => t(VOW[k])).join(', ')))}</span><span class="state ${c.state === 'review' ? 'aging' : c.state === 'rejected' ? 'old' : 'fresh'}">${t(CSTATE[c.state])}</span></li>`).join('')}</ul></section>` : ''}
-      <section><h2>${t('Mukofot hamyoni')}</h2><p class="wallet"><b>${points('guest')}</b> ${t('ball')}</p><p class="soft">${t('Tasdiqlangan sharh uchun 50 ball. 100 ball keyingi bronga 5% chegirma beradi.')}</p>${S.coupon ? `<p class="hr fw spaced">${t('Chegirma tayyor, keyingi bronda ishlaydi.')}</p>` : `<div class="actions"><button class="btn plain" data-do="coupon" ${points('guest') < 100 ? 'disabled' : ''}>${t('100 ballni chegirmaga almashtirish')}</button></div>`}${w.length ? `<ul class="rows">${w.map(x => `<li><span>${tx(x.text)}</span><b>${x.n > 0 ? '+' : ''}${x.n}</b></li>`).join('')}</ul>` : ''}</section>`, 'narrow');
+      <section><h2>${t('Mukofot hamyoni')}</h2><p class="wallet"><b>${points('guest')}</b> ${t('ball')}</p><p class="soft">${t('{0} ball = 1% chegirma dacha to‘lovidan, bitta bronda ko‘pi bilan {1}%.', PTS_PER_PCT, MAX_PCT)}</p>${S.coupon ? `<p class="hr fw spaced">${t('{0}% chegirma tayyor, keyingi bronda ishlaydi.', off({ coupon: S.coupon }))}</p>` : `<div class="choices spaced">${[1, 2, 3, 4, 5].map(k => `<button class="chip" data-do="coupon" data-pct="${k}" ${points('guest') < k * PTS_PER_PCT ? 'disabled' : ''}>${k}% · ${k * PTS_PER_PCT} ${t('ball')}</button>`).join('')}</div>`}
+      <h3 class="spaced">${t('Qancha ball beriladi')}</h3><table class="tiers"><thead><tr><th>${t('Joyga borgan')}</th><th>${t('Surat')}</th><th>${t('Tasdiqlangan tashrif')}</th></tr></thead><tbody>${TIERS.map(([upTo, k], i) => `<tr><td>${i ? (TIERS[i - 1][0] + 1) + '–' : '1–'}${upTo === Infinity ? '…' : upTo}</td><td>${Math.round(PHOTO_BASE * k) || 1}</td><td>${Math.round(VISIT_BASE * k)}</td></tr>`).join('')}</tbody></table><p class="small soft">${t('Joyga birinchi borganlarning surati eng qimmat: u yerda hali isbot kam. Keyin ball kamayib boradi.')}</p>${w.length ? `<ul class="rows">${w.map(x => `<li><span>${tx(x.text)}</span><b>${x.n > 0 ? '+' : ''}${x.n}</b></li>`).join('')}</ul>` : ''}</section>`, 'narrow');
   },
 
   trip: bid => {

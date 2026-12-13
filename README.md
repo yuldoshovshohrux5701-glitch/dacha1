@@ -30,6 +30,15 @@ Ball hisobi, isbot eskirishi, so'rovlar chegarasi, ilova kamerasi, GPS masofasi,
 
 Joylar, odamlar, raqamlar va suratlar (Unsplash) namuna. To'lov, maskan kamerasi, ayrim maskanlarning avtomatik javobi va "Haqiqat farqi" izohlari taqlid qilingan. Ma'lumot faqat shu brauzerda saqlanadi, boshqa telefon uni ko'rmaydi. "Hozir ko'rsat" javobi faqat surat, video yo'q. Yangi maskan qo'shish hali yo'q.
 
+## Qo'shimchalar (feature/aslida-plus)
+
+- **Xarita** (Leaflet + OpenStreetMap): joylar ro'yxatida va joy sahifasida, pinda ishonch balli.
+- **Isbotlar devoriga GPS surat:** joyida turgan har kim "+ Surat qo'shish" bosadi. GPS maskandan radius ichida va aniqligi ±150 m dan yaxshi bo'lsagina kamera ochiladi.
+- **Surat sifati:** ilova kamerasi xira, qorong'i yoki o'ta yorug' suratni rad etadi (barcha rollar uchun), kamera yopilmaydi.
+- **Ball pog'onalari:** joyga birinchi 50 kishi surat uchun 20, tashrif uchun 50 ball oladi; 51–100: 10/25; 101–200: 5/13; keyin 2/5. Kuniga bir joyda 5 ta suratgacha ball.
+- **Chegirma:** 100 ball = dacha to'lovidan 1%, bitta bronda ko'pi bilan 5% (komissiya 10%, har bronda foyda qoladi).
+- **"Nodiraning yo'li"** demo paneli: 6 qadam, klaviaturada 1–6, G ochish/yopish.
+
 Haqiqiy tizimga o'tish: [BACKEND.md](BACKEND.md)
 
 ## Fayllar

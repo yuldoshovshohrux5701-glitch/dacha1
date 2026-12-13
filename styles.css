@@ -395,3 +395,50 @@ dialog .row-actions{margin-top:0}
 .site nav [aria-current]{box-shadow:none;background:linear-gradient(var(--real),var(--real)) bottom/100% 2px no-repeat}
 .tabs [aria-current]{box-shadow:none;background:linear-gradient(var(--real),var(--real)) bottom/100% 3px no-repeat}
 .two-panels section{margin-top:52px}
+
+/* Xarita */
+.map{height:380px;margin-top:22px;border-radius:16px;overflow:hidden;background:var(--mist);border:1px solid var(--line);z-index:0}
+.map.small-map{height:200px;margin-top:4px}
+.map-hint{margin-top:8px}
+.map-off{padding:24px;color:var(--soft)}
+.map-pin{display:grid;place-items:center;width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--real);border:3px solid #fff;box-shadow:0 2px 10px rgba(10,25,20,.35);color:#fff;font:700 15px/1 Onest,system-ui,sans-serif}
+.map-pin.low{background:var(--promise)}
+.map-pin b{transform:rotate(45deg)}
+.map-pop{display:grid;gap:6px;min-width:180px;font-family:Onest,system-ui,sans-serif}
+.map-pop b{font-size:17px}
+.map-pop .num{font-size:18px}
+.map-pop .btn{margin-top:4px;padding:8px 14px;font-size:14px;min-height:0}
+
+/* Devorga surat qo'shish va kamera sifati */
+#wall .block-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.add-photo{min-height:40px;padding:0 14px;font-size:15px;width:auto}
+#wallsnap:not(:empty){margin-top:12px}
+.cam-err{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--promise);color:#fff;font-weight:600;line-height:1.35}
+.tiers{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px}
+.tiers th,.tiers td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.tiers td:not(:first-child),.tiers th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.tiers tbody tr:first-child td{color:var(--real);font-weight:700}
+
+/* Demo yo'li (sahna uchun) */
+.guide{position:fixed;left:16px;bottom:16px;z-index:50;width:min(340px,calc(100vw - 32px));border-radius:16px;background:var(--ink);color:#fff;box-shadow:0 10px 40px rgba(10,25,20,.35);overflow:hidden}
+.guide-bar{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 16px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.guide-bar b{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sun)}
+.guide-now{font-size:15px;font-weight:600}
+.guide ol,.guide-tip{display:none}
+.guide.open ol{display:grid;gap:2px;margin:0;padding:0 8px 6px;list-style:none}
+.guide.open .guide-tip{display:block;margin:0;padding:4px 16px 12px;font-size:12px;color:#a9b8b4}
+.guide.open .guide-now{display:none}
+.guide li button{display:flex;gap:10px;align-items:center;width:100%;padding:8px;border:0;border-radius:10px;background:none;color:#c9d6d2;text-align:left;font-size:15px;cursor:pointer}
+.guide li button:hover{background:rgba(255,255,255,.08)}
+.guide li button span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #6d807b;font-size:13px;font-weight:700}
+.guide li button.past{color:#8fa39e}
+.guide li button.past span{border-color:var(--real);background:var(--real);color:#fff}
+.guide li button[aria-current]{background:rgba(246,196,69,.14);color:#fff;font-weight:600}
+.guide li button[aria-current] span{border-color:var(--sun);background:var(--sun);color:var(--ink)}
+@media (max-width:600px){
+  .guide{left:auto;right:12px;bottom:12px;width:auto;max-width:calc(100vw - 24px)}
+  .guide.open{left:12px}
+  .guide-bar{padding:10px 14px}
+  .guide-tip{display:none !important}
+}
+@media print{.guide{display:none}}

@@ -616,4 +616,48 @@ Sozlamalar o‘zgardi|Настройки изменены|Settings changed
 Sozlamalar saqlandi|Настройки сохранены|Settings saved
 Hisobingiz administrator tomonidan bloklangan|Ваш аккаунт заблокирован администратором|Your account has been blocked by an administrator
 Ko‘pi bilan 3 ta joy solishtiriladi|Сравнить можно не больше 3 мест|You can compare up to 3 places
+Surat juda qorong‘i. Yorug‘roq joyda qayta oling.|Фото слишком тёмное. Переснимите при лучшем освещении.|The photo is too dark. Retake it in better light.
+Surat juda yorug‘, hech narsa ko‘rinmaydi. Qayta oling.|Фото пересвечено, ничего не видно. Переснимите.|The photo is overexposed. Please retake it.
+Surat juda xira (aniqlik {0}, kerak {1}). Telefonni qimirlatmay qayta oling.|Фото размыто (резкость {0}, нужно {1}). Держите телефон неподвижно и переснимите.|The photo is blurry (sharpness {0}, need {1}). Hold the phone still and retake it.
+Qabul qilinmadi.|Не принято.|Not accepted.
+Surat qo‘shish|Добавить фото|Add photo
+Joyida turgan har kim GPS bilan surat qo‘sha oladi va {0} ball oladi.|Любой, кто на месте, может добавить фото с GPS и получить {0} баллов.|Anyone on site can add a GPS-verified photo and earn {0} points.
+Topilgan joylar xaritasi|Карта найденных мест|Map of found places
+Raqam: ishonch balli. Nuqtani bosing.|Число: индекс доверия. Нажмите на точку.|Number: trust score. Tap a pin.
+Batafsil|Подробнее|Details
+Ishonch balli {0}|Индекс доверия {0}|Trust score {0}
+Xarita yuklanmadi. Internetni tekshiring.|Карта не загрузилась. Проверьте интернет.|The map did not load. Check your connection.
+Nimani suratga olasiz?|Что будете снимать?|What will you photograph?
+Qayta tekshirish|Проверить снова|Check again
+Demo: maskanda turibman|Демо: я на месте|Demo: I am on site
+GPS aniqligi past (±{0} m). Ochiq joyga chiqib, qayta tekshiring.|Низкая точность GPS (±{0} м). Выйдите на открытое место и проверьте снова.|Low GPS accuracy (±{0} m). Move to an open area and check again.
+Siz maskandan {0} km uzoqdasiz. Surat qabul qilinmaydi.|Вы в {0} км от места. Фото не принимается.|You are {0} km from the venue. The photo is not accepted.
+GPS’ga ruxsat berilmadi. Ruxsatsiz surat qabul qilinmaydi.|Доступ к GPS не разрешён. Без него фото не принимается.|GPS access was denied. Photos are not accepted without it.
+Mehmon surati|Фото гостя|Guest photo
+{0}: GPS bilan surat|{0}: фото с GPS|{0}: GPS photo
+{0}: mehmon GPS bilan surat qo‘shdi|{0}: гость добавил фото с GPS|{0}: a guest added a GPS photo
+Surat devorga qo‘shildi: +{0} ball. Kelmoqchi bo‘lganlar uni ko‘radi.|Фото добавлено на стену: +{0} баллов. Его увидят те, кто собирается приехать.|Photo added to the wall: +{0} points. People planning a visit will see it.
+Surat qo‘shildi. Bugun bu joy uchun ball limiti (5 ta surat) tugagan.|Фото добавлено. Лимит баллов на сегодня для этого места (5 фото) исчерпан.|Photo added. Today's points limit for this place (5 photos) is used up.
+Nodiraning yo‘li|Путь Нодиры|Nodira's journey
+Klaviaturada 1–6: qadamga o‘tish · G: ochish/yopish|Клавиши 1–6: перейти к шагу · G: открыть/закрыть|Keys 1–6: jump to step · G: open/close
+Dam olish joyini qidiradi|Ищет место для отдыха|Searches for a weekend place
+Ishonch ballarini solishtiradi|Сравнивает индексы доверия|Compares trust scores
+Bugungi isbot va jonli holatni ko‘radi|Смотрит сегодняшние доказательства и живой статус|Checks today's proof and live status
+Kafolat bilan bron qiladi|Бронирует с гарантией|Books with a guarantee
+Joyida QR va GPS bilan tekshiradi|Проверяет на месте по QR и GPS|Checks in on site with QR and GPS
+Keyingi oila to‘g‘ri tanlaydi|Следующая семья выбирает правильно|The next family chooses better
+Avval kafolat bilan bron qiling|Сначала забронируйте с гарантией|Book with a guarantee first
+{0}% chegirma|Скидка {0}%|{0}% discount
+{0}% chegirma qo‘llandi|Применена скидка {0}%|{0}% discount applied
+{0} ball = 1% chegirma dacha to‘lovidan, bitta bronda ko‘pi bilan {1}%.|{0} баллов = скидка 1% на оплату дачи, не больше {1}% за бронь.|{0} points = 1% off the stay, up to {1}% per booking.
+{0}% chegirma tayyor, keyingi bronda ishlaydi.|Скидка {0}% готова и сработает при следующей брони.|Your {0}% discount is ready for the next booking.
+Qancha ball beriladi|Сколько баллов начисляется|How many points you get
+Joyga borgan|Посетитель по счёту|Visitor number
+Surat|Фото|Photo
+Tasdiqlangan tashrif|Подтверждённый визит|Verified visit
+Joyga birinchi borganlarning surati eng qimmat: u yerda hali isbot kam. Keyin ball kamayib boradi.|Фото первых посетителей ценнее всего: доказательств ещё мало. Дальше баллов становится меньше.|Photos from the first visitors are worth the most because proof is scarce. After that, points go down.
+Joyida turgan har kim GPS bilan surat qo‘shadi.|Любой, кто на месте, может добавить фото с GPS.|Anyone on site can add a GPS-verified photo.
+Hozir surat uchun {0} ball|Сейчас за фото {0} баллов|Right now a photo earns {0} points
+bu joyga {0} kishi borgan.|здесь побывали {0} человек.|{0} people have visited.
+{0} kishidan keyin {1} ball bo‘ladi.|Через {0} человек будет {1} баллов.|After {0} more people it drops to {1} points.
 `.trim().split('\n').map(l => { const [k, ru, en] = l.split('|'); return [k, [ru, en]]; }));

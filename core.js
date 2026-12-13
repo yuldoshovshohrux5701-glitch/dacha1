@@ -69,7 +69,18 @@ const crowd = p => crowdLevel(p.people / p.cap);
 const forecast = (p, day) => { const i = (new Date(day + 'T12:00').getDay() + 6) % 7; return clamp((p.week[i] * .8 + p.people / p.cap * 100 * .2) / 100); };
 
 // Bron
-const total = b => b.price * b.nights * (b.coupon ? .95 : 1);
+// Chegirma: 100 ball = 1%, bitta bronda ko'pi bilan 5% (komissiya 10%, demak har bronda foyda qoladi)
+const PTS_PER_PCT = 100, MAX_PCT = 5;
+const off = b => b.coupon === true ? MAX_PCT : +b.coupon || 0;
+const total = b => b.price * b.nights * (1 - off(b) / 100);
+
+// Ball pog'onalari: joyga birinchi borganlar ko'proq oladi, chunki ularning isboti eng qimmat
+const TIERS = [[50, 1], [100, .5], [200, .25], [Infinity, .1]];
+const VISITS0 = { tog: 37, archa: 120, kok: 12, zumrad: 260 }; // demo: joyga avval borganlar soni
+const visits = p => p.visits ?? VISITS0[p.id] ?? 0;
+const tierOf = n => TIERS.findIndex(([upTo]) => n <= upTo);
+const pts = (p, base) => Math.max(1, Math.round(base * TIERS[tierOf(visits(p) + 1)][1]));
+const PHOTO_BASE = 20, VISIT_BASE = 50;
 const deposit = b => Math.round(total(b) * .2 / 1000) * 1000;
 const BOOK = { paid: 'Bron qilingan', arrived: 'Joyga yetib borilgan', done: 'Yakunlangan', review: 'Kafolat ko‘rib chiqilmoqda', moved: 'Boshqa joyga ko‘chirilgan', refunded: 'Qaytarish tasdiqlangan', cancelled: 'Bekor qilingan' };
 const endOf = b => { const d = new Date(b.from + 'T12:00'); d.setDate(d.getDate() + b.nights); return iso(d); };

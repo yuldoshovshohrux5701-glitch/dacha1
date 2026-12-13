@@ -57,6 +57,25 @@ const Qr = {
   }
 };
 
+// Surat sifati: o'rtacha yorug'lik va aniqlik (Laplas dispersiyasi, 320 px nusxada)
+const Quality = {
+  sharpMin: 35, lightMin: 45, lightMax: 235,
+  read(src) {
+    const w = 320, h = Math.round(src.height * w / src.width), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, y = new Float32Array(w * h); let sum = 0;
+    for (let i = 0; i < w * h; i++) { y[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]; sum += y[i]; }
+    let n = 0, m = 0, m2 = 0;
+    for (let r = 1; r < h - 1; r++) for (let k = 1; k < w - 1; k++) { const i = r * w + k, l = y[i - 1] + y[i + 1] + y[i - w] + y[i + w] - 4 * y[i]; n++; m += l; m2 += l * l; }
+    return { light: sum / (w * h), sharp: m2 / n - (m / n) ** 2 };
+  },
+  problem(q) {
+    return q.light < this.lightMin ? t('Surat juda qorong‘i. Yorug‘roq joyda qayta oling.')
+      : q.light > this.lightMax ? t('Surat juda yorug‘, hech narsa ko‘rinmaydi. Qayta oling.')
+      : q.sharp < this.sharpMin ? t('Surat juda xira (aniqlik {0}, kerak {1}). Telefonni qimirlatmay qayta oling.', Math.round(q.sharp), this.sharpMin) : '';
+  }
+};
+
 // Ilova kamerasi. Galereya tugmasi yo'q; suratga olish seansi va vaqti birga saqlanadi.
 const Camera = {
   stream: null,
@@ -68,7 +87,7 @@ const Camera = {
       const started = Date.now(), finish = r => { result = r; d.close(); };
       const open = async () => {
         this.stop();
-        d.innerHTML = `<h2>${esc(title)}</h2><div class="finder"><p>${t('Kamera ochilmoqda…')}</p></div><div class="row-actions"><button class="btn" data-x="snap" disabled>${t('Suratga olish')}</button><button class="btn plain" data-x="sample">${t('Demo suratdan foydalanish')}</button><button class="link" data-x="close">${t('Yopish')}</button></div><p class="note">${t('Galereyadan yuklab bo‘lmaydi. Demo surat alohida belgilanadi.')}</p>`;
+        d.innerHTML = `<h2>${esc(title)}</h2><div class="finder"><p>${t('Kamera ochilmoqda…')}</p></div><p class="cam-err" role="alert" hidden></p><div class="row-actions"><button class="btn" data-x="snap" disabled>${t('Suratga olish')}</button><button class="btn plain" data-x="sample">${t('Demo suratdan foydalanish')}</button><button class="link" data-x="close">${t('Yopish')}</button></div><p class="note">${t('Galereyadan yuklab bo‘lmaydi. Demo surat alohida belgilanadi.')}</p>`;
         const box = d.querySelector('.finder');
         try {
           const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
@@ -84,6 +103,8 @@ const Camera = {
           const v = d.querySelector('video'); if (!v || !v.videoWidth) return;
           const c = document.createElement('canvas'), k = Math.min(1, 720 / v.videoWidth);
           c.width = v.videoWidth * k; c.height = v.videoHeight * k; c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          const bad = Quality.problem(Quality.read(c)), err = d.querySelector('.cam-err');
+          if (bad) { if (S) S.rejected = (S.rejected || 0) + 1; err.textContent = bad + ' ' + t('Qabul qilinmadi.'); err.hidden = false; return; } // kamera yoniq qoladi
           finish({ img: c.toDataURL('image/jpeg', .72), at: Date.now(), session: started, demo: false });
         }
       };

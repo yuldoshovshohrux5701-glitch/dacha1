@@ -17,7 +17,7 @@ function render(keep) {
   const y = keep ? scrollY : 0, [name, ...args] = route(), key = location.hash;
   if (!keep && key !== lastRoute) shot = null;
   lastRoute = key;
-  timers.forEach(clearInterval); timers = [];
+  timers.forEach(clearInterval); timers = []; unmountMap();
   header();
   const known = own(views, name) || name === 'qr';
   app.className = 'view-' + (known ? name : 'lost');
@@ -29,6 +29,8 @@ function render(keep) {
   if (name === 'notes' && myNotes().some(n => !n.read)) { myNotes().forEach(n => { n.read = true; }); save(); }
   const tab = app.querySelector('.tabs [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 40;
   const q = document.getElementById('qr'); if (q) Qr.draw(q, place(q.dataset.id));
+  if (name === 'list') mountMap(results()); else if (name === 'place' && place(args[0])) mountMap([place(args[0])], true);
+  guide();
   const c = S.cams.find(x => x.place === args[0]);
   if (name === 'cam' && c && c.state === 'live') { const f = () => { const e = document.getElementById('count'); if (e) e.textContent = Math.max(0, Math.ceil((c.exp - Date.now()) / 1000)); }; timers.push(setInterval(f, 250)); f(); }
 }
@@ -95,6 +97,17 @@ function setGeo(b, g) {
   if (g.near && b.state === 'paid') { const p = place(b.place); b.state = 'arrived'; p.people = Math.min(p.cap, p.people + b.guests); notify('owner', ['Mehmon yetib keldi: {0}', p.name], 'owner/books', p.id); }
   done();
 }
+// Devorga mehmon surati: GPS maskandan radius ichida bo'lsa, kamera ochiladi; kuniga bir joyda 5 tagacha ball
+const WALL_DAY = 5;
+function wallBox(html) { const b = document.getElementById('wallsnap'); if (b) b.innerHTML = html; }
+function wallKinds(p, demo) {
+  S.rejected = S.rejected || 0;
+  wallBox(`<div class="rule"><p><b>${t('Maskan hududidasiz')}${demo ? ' (' + t('Demo') + ')' : ''}.</b> ${t('Nimani suratga olasiz?')}</p><div class="choices spaced">${Object.keys(KIND).filter(k => k !== 'other').map(k => `<button class="chip" data-do="wallshoot" data-id="${p.id}" data-kind="${k}" ${demo ? 'data-demo="1"' : ''}>${t(KIND[k])}</button>`).join('')}</div></div>`);
+}
+function wallRefuse(p, msg) {
+  S.rejected = (S.rejected || 0) + 1; save();
+  wallBox(`<div class="rule"><p class="bad"><b>${msg}</b></p><div class="row-actions"><button class="btn plain" data-do="wallgps" data-id="${p.id}">${t('Qayta tekshirish')}</button><button class="btn plain" data-do="walldemo" data-id="${p.id}">${t('Demo: maskanda turibman')}</button></div></div>`);
+}
 async function realGeo(p, then) { toast(t('Joylashuv aniqlanmoqda…')); try { then(await Geo.check(p)); } catch (e) { toast(t('Joylashuv aniqlanmadi. Brauzerda ruxsat bering.')); } }
 const claim = id => S.complaints.find(c => c.id === id);
 const findEv = id => pendingEv().find(x => x[1].id === id);
@@ -102,6 +115,26 @@ const findRv = id => heldReviews().find(x => x[1].id === id);
 function taskDone(e) { const x = S.tasks.find(k => k.id === e.task); if (x && !x.got.some(id => { const r = pendingEv().find(y => y[1].id === id.id); return r; })) { x.state = 'done'; if (x.pass) { const n = Math.round(x.reward * x.pass / x.kinds.length); reward('scout', ['{0} tekshiruvi', place(x.place).name], n); notify('scout', ['Hisobot tasdiqlandi: +{0} ball', n], 'scout'); } else notify('scout', 'Hisobot rad etildi', 'scout'); } }
 
 const acts = {
+  wallgps(d) {
+    const p = place(d.id); wallBox(`<p class="soft">${t('Joylashuv aniqlanmoqda…')}</p>`);
+    Geo.check(p).then(g => g.near ? (g.acc > 150 ? wallRefuse(p, t('GPS aniqligi past (±{0} m). Ochiq joyga chiqib, qayta tekshiring.', g.acc)) : wallKinds(p)) : wallRefuse(p, t('Siz maskandan {0} km uzoqdasiz. Surat qabul qilinmaydi.', dec(g.m / 1000))))
+      .catch(() => wallRefuse(p, t('GPS’ga ruxsat berilmadi. Ruxsatsiz surat qabul qilinmaydi.')));
+  },
+  walldemo(d) { wallKinds(place(d.id), true); },
+  async wallshoot(d) {
+    const p = place(d.id), s = await Camera.take(t(KIND[d.kind]), sampleOf(p, d.kind)); if (!s) return;
+    const c = latest(p, d.kind), day = iso(new Date());
+    addEvidence(p, d.kind, s, c ? c.now : 'Mehmon surati', c ? c.ok : true, 'visitor', 'verified', !s.demo && !d.demo);
+    if (!S.photoDay || S.photoDay.day !== day) S.photoDay = { day, n: {} };
+    const n = S.photoDay.n[p.id] = (S.photoDay.n[p.id] || 0) + 1, got = pts(p, PHOTO_BASE);
+    if (n === 1) p.visits = visits(p) + 1; // bugun birinchi surat: joyga borganlar soniga qo'shiladi
+    if (n <= WALL_DAY) reward('guest', ['{0}: GPS bilan surat', p.name], got);
+    log(t('{0}: mehmon GPS bilan surat qo‘shdi', p.name));
+    done(n <= WALL_DAY ? t('Surat devorga qo‘shildi: +{0} ball. Kelmoqchi bo‘lganlar uni ko‘radi.', got) : t('Surat qo‘shildi. Bugun bu joy uchun ball limiti (5 ta surat) tugagan.'));
+    setTimeout(() => document.getElementById('wall')?.scrollIntoView({ block: 'start' }), 60);
+  },
+  step(d) { stepTo(+d.i); },
+  guide() { document.getElementById('guide').classList.toggle('open'); },
   reset() { const lang = S.lang; S = seed(); S.lang = lang; setRole('guest'); save(); go('home'); },
   role(d) { setRole(d.role); if (d.stay) render(); else go(d.role === 'guest' ? 'home' : PANEL[d.role][0]); },
   note(d) { const n = S.notes.find(x => x.id === d.id); n.read = true; if (n.pid) setOwn(n.pid); save(); go(n.link); },
@@ -116,7 +149,7 @@ const acts = {
     catch (e) { box.innerHTML = `<p class="bad">${t('Suratlar yuklanmadi. Internetni tekshirib, qayta urinib ko‘ring.')}</p>`; }
     b.disabled = false;
   },
-  coupon() { if (points('guest') < 100 || S.coupon) return; reward('guest', '5% chegirma', -100); S.coupon = true; done(t('Chegirma tayyor')); },
+  coupon(d) { const pct = +d.pct; if (S.coupon || pct < 1 || pct > MAX_PCT || points('guest') < pct * PTS_PER_PCT) return; reward('guest', ['{0}% chegirma', pct], -pct * PTS_PER_PCT); S.coupon = pct; done(t('Chegirma tayyor')); },
   cancel(d) { const b = booking(d.id); if (b.state !== 'paid') return; b.state = 'cancelled'; place(b.place).booked--; notify('owner', ['Bron bekor qilindi: {0}', place(b.place).name], 'owner/books', b.place); done(t('Bron bekor qilindi')); },
   demoqr(d) { useCode(booking(d.id), place(booking(d.id).place).qr); },
   async scan(d) {
@@ -203,7 +236,7 @@ const forms = {
     p.verified++; p.total++; if (kind !== 'water' && kind !== 'clean') p.shot = shot.img;
     b.state = fails > 1 ? 'review' : 'done';
     b.result = { before, after: raw(p), fails, bad, img: shot.img, demo: shot.demo, hold };
-    reward('guest', ['{0}: tasdiqlangan sharh', p.name], 50);
+    reward('guest', ['{0}: tasdiqlangan sharh', p.name], pts(p, VISIT_BASE)); p.visits = visits(p) + 1;
     notify('owner', bad.length ? ['{0}: mehmon va’da bajarilmaganini belgiladi', p.name] : ['{0}: yangi tasdiqlangan sharh', p.name], bad.length ? 'owner/vows' : 'owner', p.id);
     if (fails > 1) { S.complaints.unshift({ id: uid('c'), place: p.id, who: ME, booking: b.id, text: '', vows: bad.filter(k => b.covered.includes(k)), want: 'move', img: shot.img, state: 'review', at: Date.now() }); notify('admin', ['Kafolat ishi ochildi: {0}', p.name], 'admin'); }
     save(); go('done/' + b.id);
@@ -270,6 +303,31 @@ document.addEventListener('change', e => {
     if (x.checked && S.cmp.length === 3) { x.checked = false; return toast(t('Ko‘pi bilan 3 ta joy solishtiriladi')); }
     S.cmp = x.checked ? [...S.cmp, d.cmp] : S.cmp.filter(k => k !== d.cmp); save(); document.getElementById('cmp').textContent = cmpLabel();
   } else if (x.closest('[data-trip]') && x.value) { Object.assign(S.q, trip(new FormData(x.form))); save(); render(true); }
+});
+// Demo yo'li: PDF'dagi 6 qadam, sahnada bitta bosish yoki 1–6 tugmalari bilan
+const STEPS = ['Dam olish joyini qidiradi', 'Ishonch ballarini solishtiradi', 'Bugungi isbot va jonli holatni ko‘radi', 'Kafolat bilan bron qiladi', 'Joyida QR va GPS bilan tekshiradi', 'Keyingi oila to‘g‘ri tanlaydi'];
+const STEP_OF = { home: 0, list: 1, compare: 1, place: 2, ask: 2, cam: 2, book: 3, trips: 3, trip: 3, checkin: 4, review: 4, done: 5, complain: 5 };
+let stepHint = null;
+function stepTo(i) {
+  if (role !== 'guest') setRole('guest');
+  const demo = 'tog', b = myTrips().find(x => ['paid', 'arrived'].includes(x.state)), fin = myTrips().find(x => !['paid', 'arrived', 'cancelled'].includes(x.state));
+  let to = ['home', 'list', 'place/' + demo, b ? 'trip/' + b.id : 'book/' + demo, b ? 'checkin/' + b.id : 'book/' + demo, fin ? 'done/' + fin.id : 'place/' + demo][i];
+  if (i === 4 && !b) toast(t('Avval kafolat bilan bron qiling'));
+  stepHint = { i, hash: '#' + to }; go(to);
+  if (i === 5 && !fin) setTimeout(() => document.getElementById('wall')?.scrollIntoView({ block: 'start' }), 60);
+}
+function guide() {
+  const g = document.getElementById('guide'); if (!g) return;
+  const cur = stepHint && stepHint.hash === location.hash ? stepHint.i : STEP_OF[route()[0]] ?? 0;
+  g.querySelector('.guide-title').textContent = t('Nodiraning yo‘li');
+  g.querySelector('.guide-now').textContent = `${cur + 1}/6 · ${t(STEPS[cur])}`;
+  g.querySelector('.guide-tip').textContent = t('Klaviaturada 1–6: qadamga o‘tish · G: ochish/yopish');
+  g.querySelector('ol').innerHTML = STEPS.map((s, i) => `<li><button data-do="step" data-i="${i}" ${i === cur ? 'aria-current="step"' : ''} class="${i < cur ? 'past' : ''}"><span>${i + 1}</span>${t(s)}</button></li>`).join('');
+}
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.getElementById('camera').open) return;
+  if (e.key >= '1' && e.key <= '6') stepTo(+e.key - 1);
+  if (e.key === 'g' || e.key === 'G') document.getElementById('guide').classList.toggle('open');
 });
 addEventListener('hashchange', () => { const d = document.getElementById('camera'); if (d.open) d.close(); render(); });
 addEventListener('storage', e => { if (e.key === KEY) { load(); if (!document.activeElement.closest('form')) render(true); } }); // boshqa oynadagi rol bilan bir vaqtda ishlash
