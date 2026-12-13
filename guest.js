@@ -41,6 +41,10 @@ function tierLine(p) {
   const n = visits(p) + 1, i = tierOf(n), next = TIERS[i][0], cur = pts(p, PHOTO_BASE);
   return t('Joyida turgan har kim GPS bilan surat qo‘shadi.') + ' <b>' + t('Hozir surat uchun {0} ball', cur) + '</b>, ' + t('bu joyga {0} kishi borgan.', visits(p)) + (next !== Infinity ? ' ' + t('{0} kishidan keyin {1} ball bo‘ladi.', next - n + 1, Math.max(1, Math.round(PHOTO_BASE * TIERS[i + 1][1]))) : '');
 }
+// So'rovnoma: matn yozilmaydi, mehmon tayyor javoblarni tanlaydi. [matn, salbiymi]
+const MOOD = { great: 'Juda yaxshi', good: 'Yaxshi', ok: 'O‘rtacha', bad: 'Yomon' };
+const TAGS = { same: ['Rasmdagidek', 0], clean: ['Toza', 0], warm: ['Issiq', 0], kids: ['Bolalarga mos', 0], quiet: ['Tinch', 0], staff: ['Xodimlar xushmuomala', 0], fair: ['Narx to‘g‘ri', 0],
+  busy: ['Odam ko‘p', 1], noisy: ['Shovqinli', 1], cold: ['Sovuq', 1], dirty: ['Iflos', 1], differ: ['Rasmga o‘xshamaydi', 1] };
 const myTrips = () => S.bookings.slice().reverse();
 const CSTATE = { review: 'Ko‘rib chiqilmoqda', offered: 'Taklif yuborildi', accepted: 'Hal qilindi', upheld: 'Asosli deb topildi', rejected: 'Rad etildi' };
 
@@ -84,7 +88,7 @@ const views = {
         <section><div class="score">${num(p)}<div><h2>${t('Ishonch balli')}</h2><p class="soft">${t('100 dan. Maskan uni sotib ololmaydi.')}</p></div></div>
           <div class="parts">${parts(p).map(x => `<div><span><b>${t(x.name)}</b><span>${dec(x.got)} / ${x.max}</span></span>${meter(x.got / x.max)}<p class="small soft">${x.why}</p></div>`).join('')}</div></section>
         <section><h2>${t('Qancha odam bo‘ladi')}</h2><p class="lead">${t('{0} kuni taxminan {1}% to‘ladi.', fmtDate(S.q.from), Math.round(f * 100))} <b>${t(CROWD[crowdLevel(f)])}.</b></p><div class="week">${p.week.map((x, i) => `<div><i style="height:${x}%"></i><b>${x}%</b><span>${t(DAYS[i])}</span></div>`).join('')}</div><p class="note">${t('Bu bashorat, o‘lchov emas: hafta kunlari tarixi 80%, oxirgi odam soni 20%.')}</p></section>
-        <section><h2>${t('Borganlar sharhi')}</h2>${reviews.map(r => `<article class="review ${r.who === ME ? 'mine' : ''}"><b>${esc(t(r.who))}</b> <span class="state fresh">${t('Tashrif tasdiqlangan')}</span>${r.demo ? ' ' + demoTag() : ''}<p>${esc(r.text ? (r.who === ME ? r.text : t(r.text)) : r.ok ? t('Hammasi va’da qilinganidek.') : t('Ba’zi va’dalar bajarilmagan.'))}</p><span class="soft small">${age(r.at)}</span></article>`).join('')}
+        <section><h2>${t('Borganlar sharhi')}</h2>${reviews.map(r => `<article class="review ${r.who === ME ? 'mine' : ''}"><b>${esc(t(r.who))}</b> <span class="state fresh">${t('Tashrif tasdiqlangan')}</span>${r.demo ? ' ' + demoTag() : ''}${r.img ? `<span class="rev-pic">${pic(r.img, t('Mehmon surati'), 400)}</span>` : ''}${r.mood ? `<p><b>${t(MOOD[r.mood])}</b></p>` : ''}${r.tags && r.tags.length ? `<p class="rev-tags">${r.tags.map(k => `<span class="${TAGS[k][1] ? 'neg' : ''}">${t(TAGS[k][0])}</span>`).join('')}</p>` : ''}${r.text || !(r.img || r.mood) ? `<p>${esc(r.text ? (r.who === ME ? r.text : t(r.text)) : r.ok ? t('Hammasi va’da qilinganidek.') : t('Ba’zi va’dalar bajarilmagan.'))}</p>` : ''}${r.photo ? `<p class="small hr">${t('GPS bilan joyida olingan surat')}${r.kind ? ': ' + t(KIND[r.kind]) : ''}</p>` : ''}<span class="soft small">${age(r.at)}</span></article>`).join('')}
         <details><summary>${t('Ballga kirmagan sharhlar: {0}', p.total - p.verified)}</summary><ul>${p.fake.map(x => `<li>${t(x[0])}<br><b>${t('Sabab')}:</b> ${t(x[1])}.</li>`).join('')}</ul></details></section>
       </div>
       <aside class="side"><p class="side-price">${som(p.price)} <span class="soft">/ ${t('kecha')}</span></p><div>${crowdBar(p)}</div>
@@ -173,7 +177,8 @@ const views = {
       <div class="field"><b>${t('Hozirgi surat')}</b><p class="soft small">${t('Faqat ilova kamerasi. Galereyadan yuklab bo‘lmaydi.')}</p><div class="photo" id="shot">${shotBox()}</div>${select('kind', 'Suratda nima bor', kinds, 'room', k => t(KIND[k]))}</div>
       <div class="field vote-head"><b>${t('Va’dalar')}</b><button class="link" type="button" data-do="allyes">${t('Hammasi bajarildi')}</button></div>
       ${activeVows(p).map(v => `<fieldset class="vote"><legend>${t(VOW[v.k])}</legend><p class="small soft">${v.k === 'price' ? som(b.price) : esc(tv(b.seen[v.k] || v.now))}${b.covered.includes(v.k) ? '' : '. ' + t('Kafolatga kirmagan')}</p><div class="choices"><label><input type="radio" name="${v.k}" value="1" required><span>${t('Ha')}</span></label><label class="neg"><input type="radio" name="${v.k}" value="0"><span>${t('Yo‘q')}</span></label></div></fieldset>`).join('')}
-      <div class="field"><label for="text"><b>${t('Keyingi oilaga maslahat')}</b> <span class="soft">(${t('ixtiyoriy')})</span></label><textarea id="text" name="text" maxlength="240" placeholder="${t('Masalan: bolalarga issiq kiyim oling')}"></textarea></div>
+      <fieldset class="field"><legend><b>${t('Umumiy taassurot')}</b></legend><div class="choices">${Object.keys(MOOD).map(k => `<label><input type="radio" name="mood" value="${k}" required><span>${t(MOOD[k])}</span></label>`).join('')}</div></fieldset>
+      <fieldset class="field"><legend><b>${t('Nimalar to‘g‘ri keladi?')}</b> <span class="soft">(${t('bir nechtasini tanlang')})</span></legend><div class="choices tags">${Object.keys(TAGS).map(k => `<label class="${TAGS[k][1] ? 'neg' : ''}"><input type="checkbox" name="tag" value="${k}"><span>${t(TAGS[k][0])}</span></label>`).join('')}</div></fieldset>
       <p class="error" id="err" role="alert"></p><button class="btn spaced">${t('Tasdiqlab yuborish')}</button></form>`, 'narrow');
   },
 

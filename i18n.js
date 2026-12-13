@@ -660,4 +660,24 @@ Joyida turgan har kim GPS bilan surat qo‘shadi.|Любой, кто на мес
 Hozir surat uchun {0} ball|Сейчас за фото {0} баллов|Right now a photo earns {0} points
 bu joyga {0} kishi borgan.|здесь побывали {0} человек.|{0} people have visited.
 {0} kishidan keyin {1} ball bo‘ladi.|Через {0} человек будет {1} баллов.|After {0} more people it drops to {1} points.
+Umumiy taassurot|Общее впечатление|Overall impression
+Nimalar to‘g‘ri keladi?|Что подходит?|What fits?
+bir nechtasini tanlang|выберите несколько|pick a few
+Juda yaxshi|Отлично|Excellent
+Yaxshi|Хорошо|Good
+O‘rtacha|Средне|Average
+Yomon|Плохо|Poor
+Rasmdagidek|Как на фото|As in the photos
+Toza|Чисто|Clean
+Issiq|Тепло|Warm
+Bolalarga mos|Подходит детям|Good for kids
+Tinch|Тихо|Quiet
+Xodimlar xushmuomala|Вежливый персонал|Friendly staff
+Narx to‘g‘ri|Цена честная|Fair price
+Odam ko‘p|Много людей|Crowded
+Shovqinli|Шумно|Noisy
+Sovuq|Холодно|Cold
+Iflos|Грязно|Dirty
+Rasmga o‘xshamaydi|Не похоже на фото|Not like the photos
+GPS bilan joyida olingan surat|Фото снято на месте с GPS|Photo taken on site with GPS
 `.trim().split('\n').map(l => { const [k, ru, en] = l.split('|'); return [k, [ru, en]]; }));

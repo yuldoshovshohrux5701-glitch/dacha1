@@ -442,3 +442,11 @@ dialog .row-actions{margin-top:0}
   .guide-tip{display:none !important}
 }
 @media print{.guide{display:none}}
+
+/* So'rovnoma sharh va surat sharh */
+.choices.tags label.neg input:checked+span{background:var(--promise);border-color:var(--promise);color:#fff}
+.rev-pic{display:block;width:min(260px,100%);aspect-ratio:4/3;margin-top:10px;border-radius:12px;overflow:hidden;background:var(--mist)}
+.rev-pic img{width:100%;height:100%;object-fit:cover}
+.rev-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rev-tags span{padding:4px 10px;border-radius:999px;background:#e9f2ee;color:var(--real);font-size:14px;font-weight:600}
+.rev-tags span.neg{background:var(--promise-mist);color:var(--promise)}

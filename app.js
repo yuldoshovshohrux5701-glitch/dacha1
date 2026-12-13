@@ -102,7 +102,7 @@ const WALL_DAY = 5;
 function wallBox(html) { const b = document.getElementById('wallsnap'); if (b) b.innerHTML = html; }
 function wallKinds(p, demo) {
   S.rejected = S.rejected || 0;
-  wallBox(`<div class="rule"><p><b>${t('Maskan hududidasiz')}${demo ? ' (' + t('Demo') + ')' : ''}.</b> ${t('Nimani suratga olasiz?')}</p><div class="choices spaced">${Object.keys(KIND).filter(k => k !== 'other').map(k => `<button class="chip" data-do="wallshoot" data-id="${p.id}" data-kind="${k}" ${demo ? 'data-demo="1"' : ''}>${t(KIND[k])}</button>`).join('')}</div></div>`);
+  wallBox(`<div class="rule"><p><b>${t('Maskan hududidasiz')}${demo ? ' (' + t('Demo') + ')' : ''}.</b> ${t('Nimani suratga olasiz?')}</p><div class="choices spaced">${Object.keys(KIND).filter(k => k !== 'other' && (k !== 'pool' || p.facilities.includes('pool'))).map(k => `<button class="chip" data-do="wallshoot" data-id="${p.id}" data-kind="${k}" ${demo ? 'data-demo="1"' : ''}>${t(KIND[k])}</button>`).join('')}</div></div>`);
 }
 function wallRefuse(p, msg) {
   S.rejected = (S.rejected || 0) + 1; save();
@@ -129,6 +129,9 @@ const acts = {
     const n = S.photoDay.n[p.id] = (S.photoDay.n[p.id] || 0) + 1, got = pts(p, PHOTO_BASE);
     if (n === 1) p.visits = visits(p) + 1; // bugun birinchi surat: joyga borganlar soniga qo'shiladi
     if (n <= WALL_DAY) reward('guest', ['{0}: GPS bilan surat', p.name], got);
+    // Bitta surat ham yetadi: GPS to'g'ri bo'lsa, u sharhlar orasida ham turadi
+    p.reviews.unshift({ id: uid('r'), who: ME, text: '', img: s.img, kind: d.kind, photo: true, ok: c ? c.ok : true, at: Date.now(), state: 'shown', demo: !!(s.demo || d.demo) });
+    if (n === 1) { p.verified++; p.total++; }
     log(t('{0}: mehmon GPS bilan surat qo‘shdi', p.name));
     done(n <= WALL_DAY ? t('Surat devorga qo‘shildi: +{0} ball. Kelmoqchi bo‘lganlar uni ko‘radi.', got) : t('Surat qo‘shildi. Bugun bu joy uchun ball limiti (5 ta surat) tugagan.'));
     setTimeout(() => document.getElementById('wall')?.scrollIntoView({ block: 'start' }), 60);
@@ -221,7 +224,7 @@ const forms = {
   review(f, d) {
     if (!shot) return needShot();
     const b = booking(d.id), p = place(b.place); if (b.result || b.state !== 'arrived') return;
-    const before = raw(p), bad = [], text = f.get('text').trim(), kind = f.get('kind'); let fails = 0;
+    const before = raw(p), bad = [], text = (f.get('text') || '').trim(), kind = f.get('kind'), mood = f.get('mood'), tags = f.getAll('tag').filter(k => own(TAGS, k)); let fails = 0;
     activeVows(p).forEach(v => {
       const yes = f.get(v.k) === '1'; p.asked++; v.at = Date.now(); v.by = 'visitor';
       if (yes) { p.kept++; v.ok = v.k === 'price' ? p.adPrice === p.price : true; if (b.covered.includes(v.k)) v.now = b.seen[v.k]; else if (v.k !== 'price') v.now = 'Mehmon tasdiqladi'; } else { bad.push(v.k); if (b.covered.includes(v.k)) fails++; v.ok = false; v.now = 'Va’da bajarilmadi'; }
@@ -231,7 +234,7 @@ const forms = {
     addEvidence(p, kind, shot, okNow ? 'Mehmon tasdiqladi' : 'Va’da bajarilmadi', okNow, 'visitor', 'verified', !b.geo.demo);
     // Suiiste'molga qarshi: takror matn, telefon yoki havola moderatsiyaga tushadi
     const hold = text && S.places.some(x => x.reviews.some(r => alike(r.text) === alike(text)) || x.fake.some(r => alike(r[0]) === alike(text))) ? 'Matn boshqa sharhni takrorlaydi' : /https?:|www\.|t\.me|@\w|\d[\d\s-]{8,}/i.test(text) ? 'Matnda havola yoki telefon bor' : '';
-    p.reviews.unshift({ id: uid('r'), who: ME, text, ok: !bad.length, at: Date.now(), state: hold ? 'hold' : 'shown', why: hold, demo: !real, booking: b.id });
+    p.reviews.unshift({ id: uid('r'), who: ME, text, mood, tags, img: shot.img, ok: !bad.length, at: Date.now(), state: hold ? 'hold' : 'shown', why: hold, demo: !real, booking: b.id });
     if (hold) notify('admin', ['Sharh moderatsiya kutmoqda: {0}', p.name], 'admin');
     p.verified++; p.total++; if (kind !== 'water' && kind !== 'clean') p.shot = shot.img;
     b.state = fails > 1 ? 'review' : 'done';

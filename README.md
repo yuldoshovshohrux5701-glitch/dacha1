@@ -36,6 +36,8 @@ Joylar, odamlar, raqamlar va suratlar (Unsplash) namuna. To'lov, maskan kamerasi
 - **Isbotlar devoriga GPS surat:** joyida turgan har kim "+ Surat qo'shish" bosadi. GPS maskandan radius ichida va aniqligi ±150 m dan yaxshi bo'lsagina kamera ochiladi.
 - **Surat sifati:** ilova kamerasi xira, qorong'i yoki o'ta yorug' suratni rad etadi (barcha rollar uchun), kamera yopilmaydi.
 - **Ball pog'onalari:** joyga birinchi 50 kishi surat uchun 20, tashrif uchun 50 ball oladi; 51–100: 10/25; 101–200: 5/13; keyin 2/5. Kuniga bir joyda 5 ta suratgacha ball.
+- **Bitta surat ham yetadi:** GPS to'g'ri bo'lsa, ball beriladi va surat "Borganlar sharhi"da ham turadi.
+- **Sharh so'rovnoma shaklida:** matn yozilmaydi; umumiy taassurot (4 variant) va 12 ta tayyor javobdan tanlanadi.
 - **Chegirma:** 100 ball = dacha to'lovidan 1%, bitta bronda ko'pi bilan 5% (komissiya 10%, har bronda foyda qoladi).
 - **"Nodiraning yo'li"** demo paneli: 6 qadam, klaviaturada 1–6, G ochish/yopish.
 
